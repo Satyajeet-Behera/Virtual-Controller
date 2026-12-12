@@ -1,0 +1,406 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root_test_mode"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/obsidian_bg"
+    android:orientation="vertical">
+
+    <!-- LIVE INPUT DIAGNOSTICS DECK -->
+    <LinearLayout
+        android:id="@+id/diagnostics_deck"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/surface_panel"
+        android:orientation="vertical"
+        android:paddingHorizontal="12dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="8dp">
+
+        <!-- Header Bar -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/btn_test_back"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_toolbar_pill"
+                android:contentDescription="@string/cd_navigate_back"
+                android:padding="12dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_back" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/space_grotesk"
+                    android:letterSpacing="0.06"
+                    android:text="@string/test_mode_title"
+                    android:textColor="@color/text_primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/jetbrains_mono"
+                    android:text="@string/test_mode_disclaimer"
+                    android:textColor="@color/text_muted"
+                    android:textSize="9sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_bitmask_hex"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="10dp"
+                android:background="@drawable/bg_chip_inactive"
+                android:fontFamily="@font/jetbrains_mono"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="4dp"
+                android:text="MASK 0x0000"
+                android:textColor="@color/text_secondary"
+                android:textSize="10sp" />
+
+            <TextView
+                android:id="@+id/btn_reset_neutral"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:background="@drawable/bg_button_accent"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="@font/space_grotesk"
+                android:gravity="center"
+                android:paddingHorizontal="14dp"
+                android:text="@string/btn_reset_neutral"
+                android:textColor="@color/xbox_green_bright"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- 3-Column Real-Time Telemetry Strip -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:baselineAligned="false"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <!-- LEFT ANALOG + LT -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1.05"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <com.example.ui.testmode.StickTelemetryView
+                    android:id="@+id/radar_left_stick"
+                    android:layout_width="54dp"
+                    android:layout_height="54dp" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tv_left_stick_coords"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/jetbrains_mono"
+                        android:text="LS  X:     0  Y:     0"
+                        android:textColor="@color/text_primary"
+                        android:textSize="10sp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tv_lt_value"
+                            android:layout_width="48dp"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/jetbrains_mono"
+                            android:text="LT:  0"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="10sp" />
+
+                        <com.example.ui.testmode.TriggerGaugeView
+                            android:id="@+id/gauge_lt"
+                            android:layout_width="0dp"
+                            android:layout_height="12dp"
+                            android:layout_weight="1" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- CENTER DIGITAL MATRIX + D-PAD + GUIDE -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="10dp"
+                android:layout_weight="1.55"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <!-- Row 1: Face + Shoulders + Stick Clicks -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/chip_btn_a"
+                        android:layout_width="0dp"
+                        android:layout_height="22dp"
+                        android:layout_marginEnd="3dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_chip_inactive"
+                        android:fontFamily="@font/jetbrains_mono"
+                        android:gravity="center"
+                        android:text="A"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="10sp" />
+
+                    <TextView
+                        android:id="@+id/chip_btn_b"
+                        android:layout_width="0dp"
+                        android:layout_height="22dp"
+                        android:layout_marginEnd="3dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_chip_inactive"
+                        android:fontFamily="@font/jetbrains_mono"
+                        android:gravity="center"
+                        android:text="B"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="10sp" />
+
+                    <TextView
+                        android:id="@+id/chip_btn_x"
+                        android:layout_width="0dp"
+                        android:layout_height="22dp"
+                        android:layout_marginEnd="3dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_chip_inactive"
+                        android:fontFamily="@font/jetbrains_mono"
+                        android:gravity="center"
+                        android:text="X"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="10sp" />
+
+                    <TextView
+                        android:id="@+id/chip_btn_y"
+                        android:layout_width="0dp"
+                        android:layout_height="22dp"
+                        android:layout_marginEnd="3dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_chip_inactive"
+                        android:fontFamily="@font/jetbrains_mono"
+                        android:gravity="center"
+                        android:text="Y"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="10sp" />
+
+                    <TextView
+                        android:id="@+id/chip_btn_lb"
+                        android:layout_width="0dp"
+                        android:layout_height="22dp"
+                        android:layout_marginEnd="3dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_chip_inactive"
+                        android:fontFamily="@font/jetbrains_mono"
+                        android:gravity="center"
+                        android:text="LB"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="10sp" />
+
+                    <TextView
+                        android:id="@+id/chip_btn_rb"
+                        android:layout_width="0dp"
+                        android:layout_height="22dp"
+                        android:layout_marginEnd="3dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_chip_inactive"
+                        android:fontFamily="@font/jetbrains_mono"
+                        android:gravity="center"
+                        android:text="RB"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="10sp" />
+
+                    <TextView
+                        android:id="@+id/chip_btn_l3"
+                        android:layout_width="0dp"
+                        android:layout_height="22dp"
+                        android:layout_marginEnd="3dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_chip_inactive"
+                        android:fontFamily="@font/jetbrains_mono"
+                        android:gravity="center"
+                        android:text="L3"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="10sp" />
+
+                    <TextView
+                        android:id="@+id/chip_btn_r3"
+                        android:layout_width="0dp"
+                        android:layout_height="22dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_chip_inactive"
+                        android:fontFamily="@font/jetbrains_mono"
+                        android:gravity="center"
+                        android:text="R3"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="10sp" />
+                </LinearLayout>
+
+                <!-- Row 2: View, Menu, Guide (Special), and 8-Way D-Pad -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/chip_btn_view"
+                        android:layout_width="0dp"
+                        android:layout_height="22dp"
+                        android:layout_marginEnd="3dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_chip_inactive"
+                        android:fontFamily="@font/jetbrains_mono"
+                        android:gravity="center"
+                        android:text="VIEW"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="9sp" />
+
+                    <TextView
+                        android:id="@+id/chip_btn_menu"
+                        android:layout_width="0dp"
+                        android:layout_height="22dp"
+                        android:layout_marginEnd="3dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_chip_inactive"
+                        android:fontFamily="@font/jetbrains_mono"
+                        android:gravity="center"
+                        android:text="MENU"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="9sp" />
+
+                    <TextView
+                        android:id="@+id/chip_btn_guide"
+                        android:layout_width="0dp"
+                        android:layout_height="22dp"
+                        android:layout_marginEnd="3dp"
+                        android:layout_weight="1.4"
+                        android:background="@drawable/bg_chip_inactive"
+                        android:fontFamily="@font/jetbrains_mono"
+                        android:gravity="center"
+                        android:text="GUIDE*"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="9sp" />
+
+                    <TextView
+                        android:id="@+id/chip_dpad_status"
+                        android:layout_width="0dp"
+                        android:layout_height="22dp"
+                        android:layout_weight="2.2"
+                        android:background="@drawable/bg_chip_inactive"
+                        android:fontFamily="@font/jetbrains_mono"
+                        android:gravity="center"
+                        android:text="DPAD: NEUTRAL"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="9sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- RIGHT ANALOG + RT -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1.05"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tv_right_stick_coords"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/jetbrains_mono"
+                        android:text="RS  X:     0  Y:     0"
+                        android:textColor="@color/text_primary"
+                        android:textSize="10sp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tv_rt_value"
+                            android:layout_width="48dp"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/jetbrains_mono"
+                            android:text="RT:  0"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="10sp" />
+
+                        <com.example.ui.testmode.TriggerGaugeView
+                            android:id="@+id/gauge_rt"
+                            android:layout_width="0dp"
+                            android:layout_height="12dp"
+                            android:layout_weight="1" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <com.example.ui.testmode.StickTelemetryView
+                    android:id="@+id/radar_right_stick"
+                    android:layout_width="54dp"
+                    android:layout_height="54dp" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Subtle hairline divider -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/surface_border" />
+
+    <!-- Live Interactive Touchscreen Controller Pad directly under telemetry deck -->
+    <com.example.ui.controller.XboxControllerView
+        android:id="@+id/test_xbox_controller_view"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+</LinearLayout>

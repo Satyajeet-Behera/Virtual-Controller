@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>BondPad.Desktop</RootNamespace>
+    <AssemblyName>BondPad.Companion</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\BondPad.Protocol\BondPad.Protocol.csproj" />
+    <ProjectReference Include="..\BondPad.Networking\BondPad.Networking.csproj" />
+    <ProjectReference Include="..\BondPad.VirtualGamepad\BondPad.VirtualGamepad.csproj" />
+    <ProjectReference Include="..\BondPad.Bluetooth\BondPad.Bluetooth.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,6 @@
+{
+  "name": "BOND PAD",
+  "description": "Native Android Xbox-style virtual touchscreen controller (Phase 1) with full multitouch support, analog sticks and triggers, live input diagnostics, and customizable sensitivity and dead zones.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

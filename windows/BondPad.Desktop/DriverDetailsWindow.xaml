@@ -1,0 +1,114 @@
+<Window x:Class="BondPad.Desktop.DriverDetailsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="BOND PAD — Driver Management &amp; Compatibility"
+        Width="740" Height="640"
+        MinWidth="660" MinHeight="560"
+        Background="{StaticResource ObsidianBg}"
+        WindowStartupLocation="CenterOwner">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="18">
+            <!-- Header -->
+            <TextBlock Text="VIRTUAL GAMEPAD DRIVER MANAGEMENT" Foreground="{StaticResource XboxGreenBright}"
+                       FontSize="15" FontWeight="Bold" />
+            <TextBlock Text="BOND PAD never silently downloads or installs kernel drivers. Select a backend, review compatibility, and install drivers manually with Windows administrator approval."
+                       Foreground="{StaticResource TextSecondary}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,14" />
+
+            <!-- Backend Selector -->
+            <Border Background="{StaticResource PanelBg}" BorderBrush="{StaticResource BorderSubtle}"
+                    BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="SELECT BACKEND IMPLEMENTATION" Foreground="{StaticResource TextSecondary}" FontSize="11" FontWeight="Bold" Margin="0,0,0,8" />
+                    <RadioButton x:Name="RadViGEm" GroupName="BackendGroup" Content="ViGEmBus (Legacy Optional Xbox 360 Backend — Recommended for Phase 3 testing)"
+                                 Foreground="{StaticResource TextPrimary}" FontSize="12" Margin="0,0,0,6" Checked="BackendRadio_Changed" />
+                    <RadioButton x:Name="RadVhf" GroupName="BackendGroup" Content="Microsoft Virtual HID Framework (VHF — Future Signed KMDF Backend Placeholder)"
+                                 Foreground="{StaticResource TextSecondary}" FontSize="12" Checked="BackendRadio_Changed" />
+                </StackPanel>
+            </Border>
+
+            <!-- Compatibility Matrix -->
+            <Border Background="{StaticResource PanelBg}" BorderBrush="{StaticResource BorderSubtle}"
+                    BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="DRIVER &amp; ENVIRONMENT INSPECTION" Foreground="{StaticResource XboxGreenBright}" FontSize="11" FontWeight="Bold" Margin="0,0,0,10" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="195" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="24" />
+                            <RowDefinition Height="24" />
+                            <RowDefinition Height="24" />
+                            <RowDefinition Height="24" />
+                            <RowDefinition Height="24" />
+                            <RowDefinition Height="24" />
+                            <RowDefinition Height="24" />
+                            <RowDefinition Height="24" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Driver Name:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                        <TextBlock x:Name="ValDriverName" Grid.Row="0" Grid.Column="1" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Installation Status:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                        <TextBlock x:Name="ValInstallStatus" Grid.Row="1" Grid.Column="1" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" FontWeight="Bold" />
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Driver Version:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                        <TextBlock x:Name="ValDriverVersion" Grid.Row="2" Grid.Column="1" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Windows / Architecture:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                        <TextBlock x:Name="ValArchitecture" Grid.Row="3" Grid.Column="1" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+
+                        <TextBlock Grid.Row="4" Grid.Column="0" Text="ViGEmClient.dll Status:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                        <TextBlock x:Name="ValClientDll" Grid.Row="4" Grid.Column="1" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" TextWrapping="Wrap" />
+
+                        <TextBlock Grid.Row="5" Grid.Column="0" Text="Compatibility Status:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                        <TextBlock x:Name="ValCompatStatus" Grid.Row="5" Grid.Column="1" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" FontWeight="Bold" />
+
+                        <TextBlock Grid.Row="6" Grid.Column="0" Text="Virtual Device Status:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                        <TextBlock x:Name="ValDeviceStatus" Grid.Row="6" Grid.Column="1" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+
+                        <TextBlock Grid.Row="7" Grid.Column="0" Text="Official Repository:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                        <TextBlock x:Name="ValSourceUrl" Grid.Row="7" Grid.Column="1" Foreground="{StaticResource XboxGreenBright}" FontFamily="Consolas" FontSize="11" />
+
+                        <TextBlock Grid.Row="8" Grid.Column="0" Text="Diagnostic Summary:" Foreground="{StaticResource TextMuted}" FontSize="11" Margin="0,6,0,0" />
+                        <TextBlock x:Name="ValSummary" Grid.Row="8" Grid.Column="1" Foreground="{StaticResource TextSecondary}" FontSize="11" TextWrapping="Wrap" Margin="0,6,0,0" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Explicit Legacy ViGEmBus Consent Gate -->
+            <Border x:Name="PanelConsent" Background="{StaticResource WarningSubtle}" BorderBrush="{StaticResource WarningBorder}"
+                    BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="LEGACY DRIVER NOTICE &amp; EXPLICIT CONSENT (ViGEmBus)" Foreground="{StaticResource WarningText}"
+                               FontSize="11" FontWeight="Bold" Margin="0,0,0,6" />
+                    <TextBlock Text="ViGEmBus (https://github.com/nefarius/ViGEmBus) is an archived, discontinued open-source driver. While signed official releases (e.g., v1.22.0) continue to provide Xbox 360 XInput emulation on Windows 10/11, it receives no future security or OS updates. You must install ViGEmBus manually with Windows administrator privileges and explicitly approve using this legacy backend."
+                               Foreground="{StaticResource TextPrimary}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10" />
+                    <CheckBox x:Name="ChkApproveLegacy"
+                              Content="I understand ViGEmBus is an archived legacy backend and explicitly approve enabling it for BOND PAD."
+                              Foreground="{StaticResource WarningText}" FontSize="12" FontWeight="SemiBold"
+                              Checked="ChkApproveLegacy_Changed" Unchecked="ChkApproveLegacy_Changed" />
+                </StackPanel>
+            </Border>
+
+            <!-- Recommended Next Step -->
+            <Border Background="{StaticResource CardBg}" BorderBrush="{StaticResource BorderSubtle}"
+                    BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="RECOMMENDED NEXT STEP" Foreground="{StaticResource TextSecondary}" FontSize="10" FontWeight="Bold" Margin="0,0,0,4" />
+                    <TextBlock x:Name="ValNextStep" Foreground="{StaticResource TextPrimary}" FontSize="12" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <!-- Action Row -->
+            <DockPanel LastChildFill="False">
+                <Button x:Name="BtnRecheck" DockPanel.Dock="Left" Content="Recheck Compatibility" Style="{StaticResource AccentButton}" Margin="0,0,8,0" Click="BtnRecheck_Click" />
+                <Button x:Name="BtnOpenRepo" DockPanel.Dock="Left" Content="Open Official Source URL" Style="{StaticResource DarkButton}" Margin="0,0,8,0" Click="BtnOpenRepo_Click" />
+                <Button x:Name="BtnClose" DockPanel.Dock="Right" Content="Close" Style="{StaticResource DarkButton}" Width="100" Click="BtnClose_Click" />
+            </DockPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Window>

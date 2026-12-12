@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BOND PAD — Browser Gamepad API Diagnostic</title>
+  <style>
+    :root {
+      --bg: #08090b;
+      --panel: #13161b;
+      --card: #191d24;
+      --border: #2b313c;
+      --text: #eef2f8;
+      --muted: #96a0b2;
+      --dim: #646e80;
+      --green: #1e9e46;
+      --green-bright: #5fe087;
+      --green-bg: #1b3624;
+      --warn: #ebc46b;
+      --warn-bg: #2f2616;
+      --warn-border: #7a5f24;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+    .header {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--dim); }
+    .dot.live { background: var(--green-bright); box-shadow: 0 0 8px var(--green); }
+    .badge {
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+    }
+    .badge.ok { border-color: var(--green); background: var(--green-bg); color: var(--green-bright); }
+    .banner {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--green-bright);
+      text-transform: uppercase;
+    }
+    .kv {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 6px 10px;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+    }
+    .kv .k { color: var(--dim); }
+    .kv .v { color: var(--text); word-break: break-word; }
+    .sticks {
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 8px;
+    }
+    .stick-box { text-align: center; }
+    canvas {
+      background: #0b0d11;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      display: block;
+      margin: 0 auto 8px;
+    }
+    .mono { font-family: Consolas, monospace; font-size: 12px; color: var(--muted); }
+    .triggers { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+    .bar-track {
+      height: 16px;
+      background: #0e1014;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .bar-fill { height: 100%; width: 0%; background: var(--green); transition: width 16ms linear; }
+    .buttons-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .btn-cell {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 6px;
+      text-align: center;
+      font-family: Consolas, monospace;
+      font-size: 11px;
+    }
+    .btn-cell.active {
+      background: var(--green-bg);
+      border-color: var(--green-bright);
+      color: var(--green-bright);
+      font-weight: 700;
+    }
+    .btn-cell .val { display: block; color: var(--dim); font-size: 10px; margin-top: 2px; }
+    .btn-cell.active .val { color: var(--green-bright); }
+    .selector-row { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
+    select {
+      background: #0e1014;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      flex: 1;
+    }
+    .footer-note {
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--dim);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <div class="brand">
+          <span id="statusDot" class="dot"></span>
+          <span>BOND PAD — BROWSER GAMEPAD API DIAGNOSTIC</span>
+        </div>
+        <div class="mono" style="margin-top:4px;">
+          Reads genuine browser <code>navigator.getGamepads()</code> state only — zero simulated gamepads or keyboard injection.
+        </div>
+      </div>
+      <div id="mappingBadge" class="badge">WAITING FOR GAMEPAD</div>
+    </div>
+
+    <div class="banner">
+      <strong>Verification note:</strong> Press any button (such as <strong>A</strong>) on BOND PAD after creating the Windows Virtual Xbox Controller.
+      Browsers require a user gesture / controller button press before exposing hardware gamepads via <code>navigator.getGamepads()</code>.
+      For Xbox Cloud Gaming parity, verify <code>mapping === "standard"</code>, continuous analog LT/RT values (0.00–1.00), smooth dual-stick axes (-1.00 to +1.00), and simultaneous inputs.
+    </div>
+
+    <div class="grid">
+      <div class="panel">
+        <h2>Detected Browser Gamepad</h2>
+        <div class="selector-row">
+          <span class="mono">Active Slot:</span>
+          <select id="padSelect"></select>
+        </div>
+        <div class="kv">
+          <div class="k">Gamepad ID:</div><div id="vId" class="v">No gamepad detected yet — press a controller button.</div>
+          <div class="k">Index:</div><div id="vIndex" class="v">—</div>
+          <div class="k">Connected:</div><div id="vConnected" class="v">false</div>
+          <div class="k">Standard Mapping:</div><div id="vMapping" class="v">—</div>
+          <div class="k">Buttons / Axes:</div><div id="vCounts" class="v">0 / 0</div>
+          <div class="k">Timestamp (ms):</div><div id="vTimestamp" class="v">0</div>
+          <div class="k">Simultaneous Pressed:</div><div id="vSimultaneous" class="v">0</div>
+          <div class="k">D-Pad Direction:</div><div id="vDpad" class="v">NEUTRAL</div>
+        </div>
+
+        <h2 style="margin-top:18px;">Analog Sticks (Standard Axes 0–3)</h2>
+        <div class="sticks">
+          <div class="stick-box">
+            <canvas id="canvasLeft" width="160" height="160"></canvas>
+            <div class="mono">LEFT STICK</div>
+            <div id="vLeftAxes" class="mono">X: +0.000  Y: +0.000</div>
+          </div>
+          <div class="stick-box">
+            <canvas id="canvasRight" width="160" height="160"></canvas>
+            <div class="mono">RIGHT STICK</div>
+            <div id="vRightAxes" class="mono">X: +0.000  Y: +0.000</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Analog Triggers (Buttons [6] LT &amp; [7] RT)</h2>
+        <div class="triggers">
+          <div>
+            <div class="mono" style="display:flex;justify-content:space-between;">
+              <span>LT [6]</span><span id="vLt">0.000 (0%)</span>
+            </div>
+            <div class="bar-track"><div id="barLt" class="bar-fill"></div></div>
+          </div>
+          <div>
+            <div class="mono" style="display:flex;justify-content:space-between;">
+              <span>RT [7]</span><span id="vRt">0.000 (0%)</span>
+            </div>
+            <div class="bar-track"><div id="barRt" class="bar-fill"></div></div>
+          </div>
+        </div>
+
+        <h2>Standard Gamepad Buttons (W3C Mapping 0–16)</h2>
+        <div id="buttonsGrid" class="buttons-grid"></div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;flex-wrap:wrap;">
+        <h2 style="margin:0;">Phase 5 Live Browser Compatibility Verification Checklist</h2>
+        <div class="mono">
+          Reconnect Events: <strong id="vReconnects" style="color:var(--green-bright);">0</strong>
+          &nbsp;&nbsp;|&nbsp;&nbsp;
+          <button id="btnResetChecklist" type="button" style="background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:4px 10px;cursor:pointer;font-family:Consolas,monospace;font-size:11px;">Reset Checklist</button>
+        </div>
+      </div>
+      <div id="checklistGrid" class="buttons-grid" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr));"></div>
+    </div>
+
+    <div class="footer-note">
+      Note: W3C Standard Gamepad button [16] (Xbox Guide) is often reserved by Windows Xbox Game Bar and may not be exposed by Chrome or Edge.
+      Browser detection via <code>navigator.getGamepads()</code> confirms W3C standard gamepad compatibility, though individual cloud gaming services may enforce their own browser, focus, or region requirements.
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STANDARD_LABELS = [
+        "[0] A", "[1] B", "[2] X", "[3] Y",
+        "[4] LB", "[5] RB", "[6] LT", "[7] RT",
+        "[8] View", "[9] Menu", "[10] L3", "[11] R3",
+        "[12] D-Up", "[13] D-Down", "[14] D-Left", "[15] D-Right",
+        "[16] Guide"
+      ];
+
+      const padSelect = document.getElementById("padSelect");
+      const statusDot = document.getElementById("statusDot");
+      const mappingBadge = document.getElementById("mappingBadge");
+      const vId = document.getElementById("vId");
+      const vIndex = document.getElementById("vIndex");
+      const vConnected = document.getElementById("vConnected");
+      const vMapping = document.getElementById("vMapping");
+      const vCounts = document.getElementById("vCounts");
+      const vTimestamp = document.getElementById("vTimestamp");
+      const vSimultaneous = document.getElementById("vSimultaneous");
+      const vDpad = document.getElementById("vDpad");
+      const vLeftAxes = document.getElementById("vLeftAxes");
+      const vRightAxes = document.getElementById("vRightAxes");
+      const vLt = document.getElementById("vLt");
+      const vRt = document.getElementById("vRt");
+      const barLt = document.getElementById("barLt");
+      const barRt = document.getElementById("barRt");
+      const buttonsGrid = document.getElementById("buttonsGrid");
+      const checklistGrid = document.getElementById("checklistGrid");
+      const vReconnects = document.getElementById("vReconnects");
+      const btnResetChecklist = document.getElementById("btnResetChecklist");
+
+      const ctxLeft = document.getElementById("canvasLeft").getContext("2d");
+      const ctxRight = document.getElementById("canvasRight").getContext("2d");
+
+      // Build safe static DOM nodes (never using innerHTML with external strings).
+      const buttonCells = STANDARD_LABELS.map((label) => {
+        const cell = document.createElement("div");
+        cell.className = "btn-cell";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = label;
+        const valSpan = document.createElement("span");
+        valSpan.className = "val";
+        valSpan.textContent = "0.00";
+        cell.appendChild(nameSpan);
+        cell.appendChild(valSpan);
+        buttonsGrid.appendChild(cell);
+        return { cell, valSpan };
+      });
+
+      const CHECKLIST_ITEMS = [
+        { key: "connected", label: "Gamepad Connected" },
+        { key: "standard", label: "Standard W3C Mapping" },
+        { key: "faceButtons", label: "Face Buttons (A/B/X/Y)" },
+        { key: "bumpers", label: "Bumpers (LB & RB)" },
+        { key: "analogLt", label: "Analog LT Continuous" },
+        { key: "analogRt", label: "Analog RT Continuous" },
+        { key: "dpadCardinal", label: "D-Pad 4-Way Cardinal" },
+        { key: "dpadDiagonal", label: "D-Pad Diagonal Combo" },
+        { key: "leftStick", label: "Left Stick + Diagonal" },
+        { key: "rightStick", label: "Right Stick + Diagonal" },
+        { key: "menuView", label: "View & Menu Buttons" },
+        { key: "multiAndRelease", label: "Multi-Input + Clean Release" }
+      ];
+
+      const checklistCells = {};
+      CHECKLIST_ITEMS.forEach((item) => {
+        const cell = document.createElement("div");
+        cell.className = "btn-cell";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = item.label;
+        const statusSpan = document.createElement("span");
+        statusSpan.className = "val";
+        statusSpan.textContent = "PENDING";
+        cell.appendChild(nameSpan);
+        cell.appendChild(statusSpan);
+        checklistGrid.appendChild(cell);
+        checklistCells[item.key] = { cell, statusSpan };
+      });
+
+      let checklistState = createInitialChecklistState();
+      let hasEverConnected = false;
+      let reconnectCount = 0;
+
+      function createInitialChecklistState() {
+        return {
+          connected: false,
+          standard: false,
+          seenButtons: new Set(),
+          ltMid: false,
+          ltFull: false,
+          rtMid: false,
+          rtFull: false,
+          dpadDiagonal: false,
+          leftFull: false,
+          leftDiag: false,
+          rightFull: false,
+          rightDiag: false,
+          seenMulti: false,
+          cleanReleaseAfterMulti: false
+        };
+      }
+
+      function renderChecklist() {
+        const s = checklistState;
+        const results = {
+          connected: s.connected,
+          standard: s.standard,
+          faceButtons: [0, 1, 2, 3].every((i) => s.seenButtons.has(i)),
+          bumpers: s.seenButtons.has(4) && s.seenButtons.has(5),
+          analogLt: s.ltMid && s.ltFull,
+          analogRt: s.rtMid && s.rtFull,
+          dpadCardinal: [12, 13, 14, 15].every((i) => s.seenButtons.has(i)),
+          dpadDiagonal: s.dpadDiagonal,
+          leftStick: s.leftFull && s.leftDiag,
+          rightStick: s.rightFull && s.rightDiag,
+          menuView: s.seenButtons.has(8) && s.seenButtons.has(9),
+          multiAndRelease: s.seenMulti && s.cleanReleaseAfterMulti
+        };
+        CHECKLIST_ITEMS.forEach((item) => {
+          const passed = Boolean(results[item.key]);
+          const node = checklistCells[item.key];
+          node.cell.classList.toggle("active", passed);
+          node.statusSpan.textContent = passed ? "VERIFIED" : "PENDING";
+        });
+      }
+
+      btnResetChecklist.addEventListener("click", () => {
+        checklistState = createInitialChecklistState();
+        reconnectCount = 0;
+        vReconnects.textContent = "0";
+        renderChecklist();
+      });
+
+      let selectedIndex = null;
+
+      function refreshSelector(pads) {
+        const available = pads.filter((p) => p && p.connected);
+        const currentValues = Array.from(padSelect.options).map((o) => o.value).join(",");
+        const nextValues = available.map((p) => String(p.index)).join(",");
+        if (currentValues !== nextValues) {
+          padSelect.textContent = "";
+          if (available.length === 0) {
+            const opt = document.createElement("option");
+            opt.value = "";
+            opt.textContent = "No connected browser gamepad";
+            padSelect.appendChild(opt);
+            selectedIndex = null;
+          } else {
+            available.forEach((p) => {
+              const opt = document.createElement("option");
+              opt.value = String(p.index);
+              opt.textContent = `#${p.index}: ${p.id}`;
+              padSelect.appendChild(opt);
+            });
+            if (selectedIndex === null || !available.some((p) => p.index === selectedIndex)) {
+              selectedIndex = available[0].index;
+            }
+            padSelect.value = String(selectedIndex);
+          }
+        }
+      }
+
+      padSelect.addEventListener("change", () => {
+        selectedIndex = padSelect.value === "" ? null : Number(padSelect.value);
+      });
+
+      window.addEventListener("gamepadconnected", (e) => {
+        if (hasEverConnected) {
+          reconnectCount++;
+          vReconnects.textContent = String(reconnectCount);
+        }
+        hasEverConnected = true;
+        if (selectedIndex === null) selectedIndex = e.gamepad.index;
+      });
+
+      window.addEventListener("gamepaddisconnected", (e) => {
+        if (selectedIndex === e.gamepad.index) selectedIndex = null;
+      });
+
+      function drawStick(ctx, x, y) {
+        const w = ctx.canvas.width;
+        const h = ctx.canvas.height;
+        const cx = w / 2;
+        const cy = h / 2;
+        const r = w * 0.42;
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.strokeStyle = "#20252f";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(cx, 8); ctx.lineTo(cx, h - 8);
+        ctx.moveTo(8, cy); ctx.lineTo(w - 8, cy);
+        ctx.stroke();
+
+        // Standard W3C Gamepad API uses -1 = up, +1 = down on Y axis.
+        const px = cx + Math.max(-1, Math.min(1, x)) * r;
+        const py = cy + Math.max(-1, Math.min(1, y)) * r;
+
+        ctx.strokeStyle = "#1e9e46";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+
+        ctx.fillStyle = "#5fe087";
+        ctx.beginPath();
+        ctx.arc(px, py, 8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function fmtAxis(n) {
+        const v = Number.isFinite(n) ? n : 0;
+        return (v >= 0 ? "+" : "") + v.toFixed(3);
+      }
+
+      function dpadLabel(buttons) {
+        const up = buttons[12] && buttons[12].pressed;
+        const down = buttons[13] && buttons[13].pressed;
+        const left = buttons[14] && buttons[14].pressed;
+        const right = buttons[15] && buttons[15].pressed;
+        if (up && left) return "UP-LEFT";
+        if (up && right) return "UP-RIGHT";
+        if (down && left) return "DOWN-LEFT";
+        if (down && right) return "DOWN-RIGHT";
+        if (up) return "UP";
+        if (down) return "DOWN";
+        if (left) return "LEFT";
+        if (right) return "RIGHT";
+        return "NEUTRAL";
+      }
+
+      function renderNeutral() {
+        statusDot.classList.remove("live");
+        mappingBadge.classList.remove("ok");
+        mappingBadge.textContent = "WAITING FOR GAMEPAD";
+        vId.textContent = "No gamepad detected yet — press any button on BOND PAD.";
+        vIndex.textContent = "—";
+        vConnected.textContent = "false";
+        vMapping.textContent = "—";
+        vCounts.textContent = "0 / 0";
+        vTimestamp.textContent = "0";
+        vSimultaneous.textContent = "0";
+        vDpad.textContent = "NEUTRAL";
+        vLeftAxes.textContent = "X: +0.000  Y: +0.000";
+        vRightAxes.textContent = "X: +0.000  Y: +0.000";
+        vLt.textContent = "0.000 (0%)";
+        vRt.textContent = "0.000 (0%)";
+        barLt.style.width = "0%";
+        barRt.style.width = "0%";
+        buttonCells.forEach(({ cell, valSpan }) => {
+          cell.classList.remove("active");
+          valSpan.textContent = "0.00";
+        });
+        drawStick(ctxLeft, 0, 0);
+        drawStick(ctxRight, 0, 0);
+      }
+
+      function updateChecklistFromPad(pad, pressedCount, lt, rt, lx, ly, rx, ry) {
+        checklistState.connected = true;
+        if (pad.mapping === "standard") checklistState.standard = true;
+
+        for (let i = 0; i < pad.buttons.length; i++) {
+          const btn = pad.buttons[i];
+          if (btn && btn.pressed) {
+            checklistState.seenButtons.add(i);
+          }
+        }
+
+        if (lt > 0.05 && lt < 0.95) checklistState.ltMid = true;
+        if (lt >= 0.90) checklistState.ltFull = true;
+        if (rt > 0.05 && rt < 0.95) checklistState.rtMid = true;
+        if (rt >= 0.90) checklistState.rtFull = true;
+
+        const dUp = Boolean(pad.buttons[12] && pad.buttons[12].pressed);
+        const dDown = Boolean(pad.buttons[13] && pad.buttons[13].pressed);
+        const dLeft = Boolean(pad.buttons[14] && pad.buttons[14].pressed);
+        const dRight = Boolean(pad.buttons[15] && pad.buttons[15].pressed);
+        if ((dUp || dDown) && (dLeft || dRight)) {
+          checklistState.dpadDiagonal = true;
+        }
+
+        const lMag = Math.hypot(lx, ly);
+        if (lMag >= 0.85) checklistState.leftFull = true;
+        if (Math.abs(lx) >= 0.4 && Math.abs(ly) >= 0.4) checklistState.leftDiag = true;
+
+        const rMag = Math.hypot(rx, ry);
+        if (rMag >= 0.85) checklistState.rightFull = true;
+        if (Math.abs(rx) >= 0.4 && Math.abs(ry) >= 0.4) checklistState.rightDiag = true;
+
+        if (pressedCount >= 2) {
+          checklistState.seenMulti = true;
+        } else if (
+          checklistState.seenMulti &&
+          pressedCount === 0 &&
+          lt < 0.03 &&
+          rt < 0.03 &&
+          lMag < 0.12 &&
+          rMag < 0.12
+        ) {
+          checklistState.cleanReleaseAfterMulti = true;
+        }
+
+        renderChecklist();
+      }
+
+      function tick() {
+        const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()) : [];
+        refreshSelector(pads);
+
+        const pad = selectedIndex !== null ? pads[selectedIndex] : pads.find((p) => p && p.connected);
+        if (!pad || !pad.connected) {
+          renderNeutral();
+          requestAnimationFrame(tick);
+          return;
+        }
+
+        statusDot.classList.add("live");
+        const isStandard = pad.mapping === "standard";
+        mappingBadge.textContent = isStandard ? "MAPPING: STANDARD (XBOX COMPATIBLE)" : `MAPPING: ${pad.mapping || "non-standard"}`;
+        mappingBadge.classList.toggle("ok", isStandard);
+
+        vId.textContent = pad.id;
+        vIndex.textContent = String(pad.index);
+        vConnected.textContent = String(pad.connected);
+        vMapping.textContent = pad.mapping || "(empty)";
+        vCounts.textContent = `${pad.buttons.length} buttons / ${pad.axes.length} axes`;
+        vTimestamp.textContent = pad.timestamp.toFixed(1);
+
+        let pressedCount = 0;
+        buttonCells.forEach(({ cell, valSpan }, idx) => {
+          const btn = pad.buttons[idx];
+          const active = Boolean(btn && (btn.pressed || btn.value > 0.05));
+          if (btn && btn.pressed) pressedCount++;
+          cell.classList.toggle("active", active);
+          valSpan.textContent = btn ? btn.value.toFixed(2) : "n/a";
+        });
+
+        vSimultaneous.textContent = String(pressedCount);
+        vDpad.textContent = dpadLabel(pad.buttons);
+
+        const lt = pad.buttons[6] ? pad.buttons[6].value : 0;
+        const rt = pad.buttons[7] ? pad.buttons[7].value : 0;
+        vLt.textContent = `${lt.toFixed(3)} (${Math.round(lt * 100)}%)`;
+        vRt.textContent = `${rt.toFixed(3)} (${Math.round(rt * 100)}%)`;
+        barLt.style.width = `${Math.round(Math.max(0, Math.min(1, lt)) * 100)}%`;
+        barRt.style.width = `${Math.round(Math.max(0, Math.min(1, rt)) * 100)}%`;
+
+        const lx = pad.axes[0] || 0;
+        const ly = pad.axes[1] || 0;
+        const rx = pad.axes[2] || 0;
+        const ry = pad.axes[3] || 0;
+        vLeftAxes.textContent = `X: ${fmtAxis(lx)}  Y: ${fmtAxis(ly)}`;
+        vRightAxes.textContent = `X: ${fmtAxis(rx)}  Y: ${fmtAxis(ry)}`;
+        drawStick(ctxLeft, lx, ly);
+        drawStick(ctxRight, rx, ry);
+
+        updateChecklistFromPad(pad, pressedCount, lt, rt, lx, ly, rx, ry);
+
+        requestAnimationFrame(tick);
+      }
+
+      renderNeutral();
+      renderChecklist();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

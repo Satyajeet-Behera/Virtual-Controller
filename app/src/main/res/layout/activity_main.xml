@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root_controller_container"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/obsidian_bg">
+
+    <!-- Full-screen custom Canvas Xbox Series X|S controller surface -->
+    <com.example.ui.controller.XboxControllerView
+        android:id="@+id/xbox_controller_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- Compact top-center hardware status & tools dock (sits cleanly between LT and RT) -->
+    <LinearLayout
+        android:id="@+id/top_center_dock"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="6dp"
+        android:paddingVertical="2dp">
+
+        <!-- Connection status indicator pill (taps open Connection Status dialog) -->
+        <LinearLayout
+            android:id="@+id/btn_connection_status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:background="@drawable/bg_toolbar_pill"
+            android:clickable="true"
+            android:contentDescription="@string/cd_open_connection_status"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="8dp">
+
+            <View
+                android:layout_width="7dp"
+                android:layout_height="7dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_status_dot" />
+
+            <TextView
+                android:id="@+id/tv_connection_pill"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/jetbrains_mono"
+                android:letterSpacing="0.04"
+                android:text="@string/status_bar_summary"
+                android:textColor="@color/text_secondary"
+                android:textSize="10sp" />
+        </LinearLayout>
+
+        <!-- Dedicated Controller Test Mode button -->
+        <LinearLayout
+            android:id="@+id/btn_open_test_mode"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:minWidth="48dp"
+            android:minHeight="48dp"
+            android:background="@drawable/bg_toolbar_pill"
+            android:clickable="true"
+            android:contentDescription="@string/cd_open_test_mode"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="8dp">
+
+            <ImageView
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_diagnostics" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:fontFamily="@font/space_grotesk"
+                android:text="@string/btn_test_mode"
+                android:textColor="@color/text_primary"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Settings button -->
+        <ImageButton
+            android:id="@+id/btn_open_settings"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_toolbar_pill"
+            android:contentDescription="@string/cd_open_settings"
+            android:padding="12dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_settings" />
+    </LinearLayout>
+
+</FrameLayout>

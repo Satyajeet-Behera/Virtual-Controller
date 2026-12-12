@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>BondPad.VirtualGamepad</RootNamespace>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\BondPad.Protocol\BondPad.Protocol.csproj" />
+    <ProjectReference Include="..\BondPad.Networking\BondPad.Networking.csproj" />
+  </ItemGroup>
+</Project>

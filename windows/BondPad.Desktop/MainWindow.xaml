@@ -1,0 +1,767 @@
+<Window x:Class="BondPad.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="BOND PAD — Windows Companion v1.0"
+        Width="1360" Height="880"
+        MinWidth="1140" MinHeight="740"
+        Background="{StaticResource ObsidianBg}"
+        WindowStartupLocation="CenterScreen">
+
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- PERSISTENT TOP BRANDING, STATUS & EMERGENCY FAILSAFE HEADER -->
+        <Border Grid.Row="0" Background="{StaticResource PanelBg}" BorderBrush="{StaticResource BorderSubtle}"
+                BorderThickness="1" CornerRadius="12" Padding="16,10" Margin="0,0,0,12">
+            <DockPanel LastChildFill="False">
+                <StackPanel DockPanel.Dock="Left" Orientation="Vertical">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse x:Name="DotGlobalStatus" Width="10" Height="10" Fill="{StaticResource XboxGreenBright}" Margin="0,0,10,0" />
+                        <TextBlock Text="BOND PAD" Foreground="{StaticResource TextPrimary}" FontSize="18" FontWeight="Bold" />
+                        <TextBlock Text="  •  WINDOWS COMPANION v1.0" Foreground="{StaticResource TextSecondary}" FontSize="13" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock x:Name="TxtGlobalStatus" Text="Ready — Select USB Tethering or Bluetooth Classic, connect Android, then start the Virtual Xbox Controller."
+                               Foreground="{StaticResource TextSecondary}" FontFamily="Consolas" FontSize="11" Margin="20,4,0,0" MaxWidth="640" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border x:Name="BadgeTransportHeader" Background="{StaticResource CardBg}" BorderBrush="{StaticResource BorderSubtle}"
+                            BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,8,0">
+                        <TextBlock x:Name="TxtTransportHeaderBadge" Text="INPUT SOURCE: USB"
+                                   Foreground="{StaticResource XboxGreenBright}" FontFamily="Consolas" FontSize="10" FontWeight="Bold" />
+                    </Border>
+                    <Border x:Name="BadgeVirtualHeader" Background="{StaticResource CardBg}" BorderBrush="{StaticResource BorderSubtle}"
+                            BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,10,0">
+                        <TextBlock x:Name="TxtVirtualHeaderBadge" Text="VIRTUAL CONTROLLER: DISCONNECTED"
+                                   Foreground="{StaticResource TextSecondary}" FontFamily="Consolas" FontSize="10" FontWeight="Bold" />
+                    </Border>
+                    <Button x:Name="BtnHeaderReleaseAll" Content="RELEASE ALL CONTROLS" Style="{StaticResource DangerButton}"
+                            FontSize="10" Padding="12,7" Click="BtnReleaseAll_Click" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- MAIN WORKSPACE: LEFT 7-SECTION NAV RAIL + CONTENT AREA -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="205" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- NAVIGATION SIDEBAR (7 REQUIRED v1.0 SECTIONS) -->
+            <Border Grid.Column="0" Background="{StaticResource PanelBg}" BorderBrush="{StaticResource BorderSubtle}"
+                    BorderThickness="1" CornerRadius="12" Padding="10">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top">
+                        <TextBlock Text="NAVIGATION" Foreground="{StaticResource TextMuted}" FontSize="10" FontWeight="Bold" Margin="8,4,0,10" />
+                        <Button x:Name="NavDashboard" Content="1.  Dashboard" Style="{StaticResource AccentButton}" HorizontalContentAlignment="Left" Margin="0,0,0,6" Click="NavSection_Click" Tag="Dashboard" />
+                        <Button x:Name="NavConnection" Content="2.  Connection" Style="{StaticResource DarkButton}" HorizontalContentAlignment="Left" Margin="0,0,0,6" Click="NavSection_Click" Tag="Connection" />
+                        <Button x:Name="NavVirtualController" Content="3.  Virtual Controller" Style="{StaticResource DarkButton}" HorizontalContentAlignment="Left" Margin="0,0,0,6" Click="NavSection_Click" Tag="VirtualController" />
+                        <Button x:Name="NavCalibration" Content="4.  Calibration" Style="{StaticResource DarkButton}" HorizontalContentAlignment="Left" Margin="0,0,0,6" Click="NavSection_Click" Tag="Calibration" />
+                        <Button x:Name="NavPerformance" Content="5.  Performance" Style="{StaticResource DarkButton}" HorizontalContentAlignment="Left" Margin="0,0,0,6" Click="NavSection_Click" Tag="Performance" />
+                        <Button x:Name="NavDiagnostics" Content="6.  Diagnostics" Style="{StaticResource DarkButton}" HorizontalContentAlignment="Left" Margin="0,0,0,6" Click="NavSection_Click" Tag="Diagnostics" />
+                        <Button x:Name="NavSettings" Content="7.  Settings" Style="{StaticResource DarkButton}" HorizontalContentAlignment="Left" Margin="0,0,0,6" Click="NavSection_Click" Tag="Settings" />
+                    </StackPanel>
+
+                    <Border DockPanel.Dock="Bottom" Background="{StaticResource CardBg}" BorderBrush="{StaticResource BorderSubtle}"
+                            BorderThickness="1" CornerRadius="8" Padding="10" VerticalAlignment="Bottom">
+                        <StackPanel>
+                            <TextBlock Text="TRANSPORT QUICK SWITCH" Foreground="{StaticResource TextMuted}" FontSize="9" FontWeight="Bold" />
+                            <TextBlock x:Name="TxtSidebarTransport" Text="Active: USB (TCP)" Foreground="{StaticResource XboxGreenBright}" FontFamily="Consolas" FontSize="11" Margin="0,4,0,8" />
+                            <Button Content="SWITCH USB ↔ BT" Style="{StaticResource DarkButton}" FontSize="10" Padding="8,6" Click="BtnSwitchTransport_Click" />
+                        </StackPanel>
+                    </Border>
+                </DockPanel>
+            </Border>
+
+            <!-- SECTION HOST -->
+            <Grid Grid.Column="2">
+
+                <!-- ==================== 1. DASHBOARD ==================== -->
+                <ScrollViewer x:Name="SectionDashboard" VerticalScrollBarVisibility="Auto" Visibility="Visible">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Card: Active Transport -->
+                            <Border Grid.Column="0" Background="{StaticResource PanelBg}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="12" Padding="16">
+                                <StackPanel>
+                                    <TextBlock Text="ACTIVE INPUT SOURCE" Foreground="{StaticResource XboxGreenBright}" FontSize="11" FontWeight="Bold" />
+                                    <TextBlock x:Name="DashActiveSource" Text="USB Tethering (TCP)" Foreground="{StaticResource TextPrimary}" FontSize="17" FontWeight="Bold" Margin="0,8,0,4" />
+                                    <TextBlock x:Name="DashActiveDetail" Text="USB: Disconnected  •  Bluetooth: Stopped" Foreground="{StaticResource TextSecondary}" FontFamily="Consolas" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,12" />
+                                    <UniformGrid Columns="2">
+                                        <Button Content="SWITCH USB ↔ BT" Style="{StaticResource AccentButton}" FontSize="10" Margin="0,0,4,0" Click="BtnSwitchTransport_Click" />
+                                        <Button Content="OPEN CONNECTION" Style="{StaticResource DarkButton}" FontSize="10" Margin="4,0,0,0" Click="NavSection_Click" Tag="Connection" />
+                                    </UniformGrid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Card: Virtual Xbox Controller -->
+                            <Border Grid.Column="2" Background="{StaticResource PanelBg}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="12" Padding="16">
+                                <StackPanel>
+                                    <TextBlock Text="VIRTUAL XBOX CONTROLLER" Foreground="{StaticResource XboxGreenBright}" FontSize="11" FontWeight="Bold" />
+                                    <TextBlock x:Name="DashVirtStatus" Text="Disconnected" Foreground="{StaticResource TextPrimary}" FontSize="17" FontWeight="Bold" Margin="0,8,0,4" />
+                                    <TextBlock x:Name="DashVirtDetail" Text="Single virtual gamepad shared across USB &amp; Bluetooth." Foreground="{StaticResource TextSecondary}" FontFamily="Consolas" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,12" />
+                                    <UniformGrid Columns="2">
+                                        <Button Content="CREATE VIRTUAL" Style="{StaticResource AccentButton}" FontSize="10" Margin="0,0,4,0" Click="BtnCreateVirtual_Click" />
+                                        <Button Content="DISCONNECT" Style="{StaticResource DangerButton}" FontSize="10" Margin="4,0,0,0" Click="BtnDisconnectVirtual_Click" />
+                                    </UniformGrid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Card: Live Latency & Throughput -->
+                            <Border Grid.Column="4" Background="{StaticResource PanelBg}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="12" Padding="16">
+                                <StackPanel>
+                                    <TextBlock Text="REAL-TIME PERFORMANCE" Foreground="{StaticResource XboxGreenBright}" FontSize="11" FontWeight="Bold" />
+                                    <TextBlock x:Name="DashRateSummary" Text="0.0 Hz  •  RTT — ms" Foreground="{StaticResource TextPrimary}" FontSize="17" FontWeight="Bold" Margin="0,8,0,4" />
+                                    <TextBlock x:Name="DashTimingSummary" Text="Parse: 0.0 µs  •  Map: 0.0 µs  •  Submit: 0.0 µs" Foreground="{StaticResource TextSecondary}" FontFamily="Consolas" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,12" />
+                                    <UniformGrid Columns="2">
+                                        <Button Content="LATENCY MONITOR" Style="{StaticResource DarkButton}" FontSize="10" Margin="0,0,4,0" Click="NavSection_Click" Tag="Performance" />
+                                        <Button Content="BROWSER TEST" Style="{StaticResource DarkButton}" FontSize="10" Margin="4,0,0,0" Click="BtnOpenBrowserTest_Click" />
+                                    </UniformGrid>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <!-- Quick Start & Pipeline Status Card -->
+                        <Border Background="{StaticResource PanelBg}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="12" Padding="18" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="END-TO-END INPUT PIPELINE STATUS" Foreground="{StaticResource XboxGreenBright}" FontSize="12" FontWeight="Bold" Margin="0,0,0,10" />
+                                <TextBlock x:Name="DashPipelineSummary"
+                                           Text="Android Touch → ControllerState → RealTimeInputQueue → Active Transport (USB/BT) → Windows Receiver → ControllerStateMapper → RealTimeInputBuffer → Single Virtual Xbox Controller"
+                                           Foreground="{StaticResource TextSecondary}" FontFamily="Consolas" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,14" />
+
+                                <UniformGrid Columns="4">
+                                    <Button Content="FIND USB PHONE" Style="{StaticResource DarkButton}" Margin="0,0,6,0" Click="BtnFindPhone_Click" />
+                                    <Button Content="START BLUETOOTH SERVICE" Style="{StaticResource AccentButton}" Margin="3,0,3,0" Click="BtnStartBtService_Click" />
+                                    <Button Content="CALIBRATE STICKS" Style="{StaticResource DarkButton}" Margin="3,0,3,0" Click="NavSection_Click" Tag="Calibration" />
+                                    <Button Content="RELEASE ALL CONTROLS" Style="{StaticResource DangerButton}" Margin="6,0,0,0" Click="BtnReleaseAll_Click" />
+                                </UniformGrid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Quick Safety & Architecture Guarantees -->
+                        <Border Background="{StaticResource PanelBg}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="12" Padding="18">
+                            <StackPanel>
+                                <TextBlock Text="BOND PAD v1.0 RELIABILITY &amp; SAFETY GUARANTEES" Foreground="{StaticResource TextSecondary}" FontSize="11" FontWeight="Bold" Margin="0,0,0,8" />
+                                <TextBlock Text="• Strictly ONE active input source (USB or Bluetooth) driving ONE Virtual Xbox Controller — zero duplicate controllers or conflicting inputs." Foreground="{StaticResource TextPrimary}" FontSize="12" Margin="0,2" />
+                                <TextBlock Text="• Hybrid Real-Time Input Delivery preserves every rapid button press and release while coalescing analog movement with zero stale queue lag." Foreground="{StaticResource TextPrimary}" FontSize="12" Margin="0,2" />
+                                <TextBlock Text="• Immediate Neutral Failsafe resets all buttons, triggers, and sticks on USB unplug, Bluetooth drop, transport switch, timeout, or app close." Foreground="{StaticResource TextPrimary}" FontSize="12" Margin="0,2" />
+                                <TextBlock Text="• 100% local phone-to-PC communication with authenticated sessions — no cloud servers, no user accounts, and no keyboard/mouse emulation." Foreground="{StaticResource TextPrimary}" FontSize="12" Margin="0,2" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- ==================== 2. CONNECTION (USB + BLUETOOTH + SWITCHER) ==================== -->
+                <ScrollViewer x:Name="SectionConnection" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+                    <StackPanel>
+                        <!-- Active Transport Bar -->
+                        <Border Background="{StaticResource PanelBg}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="12" Padding="14" Margin="0,0,0,12">
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Left">
+                                    <TextBlock Text="ACTIVE INPUT TRANSPORT (SINGLE SOURCE)" Foreground="{StaticResource XboxGreenBright}" FontSize="11" FontWeight="Bold" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                        <TextBlock Text="Selected: " Foreground="{StaticResource TextMuted}" FontSize="12" />
+                                        <TextBlock x:Name="ValSelectedInputSource" Text="USB Tethering (TCP)" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="12" FontWeight="Bold" />
+                                        <TextBlock Text="   |   USB: " Foreground="{StaticResource TextMuted}" FontSize="12" />
+                                        <TextBlock x:Name="ValHubUsbStatus" Text="Disconnected" Foreground="{StaticResource TextSecondary}" FontFamily="Consolas" FontSize="12" />
+                                        <TextBlock Text="   |   BT: " Foreground="{StaticResource TextMuted}" FontSize="12" />
+                                        <TextBlock x:Name="ValHubBtStatus" Text="Stopped" Foreground="{StaticResource TextSecondary}" FontFamily="Consolas" FontSize="12" />
+                                    </StackPanel>
+                                </StackPanel>
+                                <Button x:Name="BtnSwitchTransport" DockPanel.Dock="Right" Content="SWITCH TRANSPORT (USB ↔ BLUETOOTH)" Style="{StaticResource AccentButton}"
+                                        FontSize="11" VerticalAlignment="Center" Click="BtnSwitchTransport_Click" />
+                            </DockPanel>
+                        </Border>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- LEFT COLUMN: USB TETHERING (TCP) -->
+                            <StackPanel Grid.Column="0">
+                                <Border Background="{StaticResource PanelBg}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="12" Padding="14" Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <TextBlock Text="USB TETHERING (PREFERRED LOW-LATENCY TCP)" Foreground="{StaticResource XboxGreenBright}" FontSize="11" FontWeight="Bold" Margin="0,0,0,10" />
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="10" />
+                                                <ColumnDefinition Width="90" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="Phone IPv4 Address (auto-discovered or manual)" Foreground="{StaticResource TextSecondary}" FontSize="11" Margin="0,0,0,4" />
+                                                <TextBox x:Name="TxtPhoneIp" Style="{StaticResource DarkInput}" Text="" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2">
+                                                <TextBlock Text="Port" Foreground="{StaticResource TextSecondary}" FontSize="11" Margin="0,0,0,4" />
+                                                <TextBox x:Name="TxtPort" Style="{StaticResource DarkInput}" Text="39421" />
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <StackPanel Margin="0,0,0,10">
+                                            <TextBlock Text="6-Digit Pairing Code (from BOND PAD on Android)" Foreground="{StaticResource TextSecondary}" FontSize="11" Margin="0,0,0,4" />
+                                            <TextBox x:Name="TxtPairingCode" Style="{StaticResource DarkInput}" MaxLength="6" FontSize="18" FontWeight="Bold" />
+                                        </StackPanel>
+
+                                        <UniformGrid Columns="2" Margin="0,0,0,8">
+                                            <Button x:Name="BtnFindPhone" Content="Find Phone" Style="{StaticResource DarkButton}" Margin="0,0,4,0" Click="BtnFindPhone_Click" />
+                                            <Button x:Name="BtnConnect" Content="Connect" Style="{StaticResource AccentButton}" Margin="4,0,0,0" Click="BtnConnect_Click" />
+                                        </UniformGrid>
+                                        <UniformGrid Columns="2" Margin="0,0,0,8">
+                                            <Button x:Name="BtnReconnect" Content="Reconnect" Style="{StaticResource DarkButton}" Margin="0,0,4,0" Click="BtnReconnect_Click" />
+                                            <Button x:Name="BtnDisconnect" Content="Disconnect" Style="{StaticResource DangerButton}" Margin="4,0,0,0" Click="BtnDisconnect_Click" />
+                                        </UniformGrid>
+                                        <UniformGrid Columns="2">
+                                            <Button x:Name="BtnStartDiagnostics" Content="Start RTT Ping" Style="{StaticResource AccentButton}" Margin="0,0,4,0" Click="BtnStartDiagnostics_Click" />
+                                            <Button x:Name="BtnStopDiagnostics" Content="Pause RTT Ping" Style="{StaticResource DarkButton}" Margin="4,0,0,0" Click="BtnStopDiagnostics_Click" />
+                                        </UniformGrid>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Background="{StaticResource PanelBg}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="12" Padding="14">
+                                    <StackPanel>
+                                        <TextBlock Text="USB LINK TELEMETRY" Foreground="{StaticResource TextSecondary}" FontSize="11" FontWeight="Bold" Margin="0,0,0,8" />
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="155" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="22" /><RowDefinition Height="22" /><RowDefinition Height="22" />
+                                                <RowDefinition Height="22" /><RowDefinition Height="22" /><RowDefinition Height="22" />
+                                                <RowDefinition Height="22" /><RowDefinition Height="22" /><RowDefinition Height="22" />
+                                                <RowDefinition Height="22" /><RowDefinition Height="22" />
+                                            </Grid.RowDefinitions>
+                                            <TextBlock Grid.Row="0" Grid.Column="0" Text="USB Adapter:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                            <TextBlock x:Name="ValAdapter" Grid.Row="0" Grid.Column="1" Text="Not detected" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Phone IP:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                            <TextBlock x:Name="ValPhoneIp" Grid.Row="1" Grid.Column="1" Text="—" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+                                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Connection State:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                            <TextBlock x:Name="ValConnState" Grid.Row="2" Grid.Column="1" Text="Disconnected" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+                                            <TextBlock Grid.Row="3" Grid.Column="0" Text="Pairing State:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                            <TextBlock x:Name="ValPairingState" Grid.Row="3" Grid.Column="1" Text="Not paired" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+                                            <TextBlock Grid.Row="4" Grid.Column="0" Text="Connection Duration:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                            <TextBlock x:Name="ValDuration" Grid.Row="4" Grid.Column="1" Text="00:00" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+                                            <TextBlock Grid.Row="5" Grid.Column="0" Text="Received Packets:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                            <TextBlock x:Name="ValPackets" Grid.Row="5" Grid.Column="1" Text="0" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+                                            <TextBlock Grid.Row="6" Grid.Column="0" Text="Packet Rate:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                            <TextBlock x:Name="ValRate" Grid.Row="6" Grid.Column="1" Text="0.0 Hz" Foreground="{StaticResource XboxGreenBright}" FontFamily="Consolas" FontSize="11" />
+                                            <TextBlock Grid.Row="7" Grid.Column="0" Text="Latest Sequence:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                            <TextBlock x:Name="ValLatestSeq" Grid.Row="7" Grid.Column="1" Text="0" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+                                            <TextBlock Grid.Row="8" Grid.Column="0" Text="Sequence Errors:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                            <TextBlock x:Name="ValSeqErrors" Grid.Row="8" Grid.Column="1" Text="0" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+                                            <TextBlock Grid.Row="9" Grid.Column="0" Text="Invalid Packets:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                            <TextBlock x:Name="ValInvalidPackets" Grid.Row="9" Grid.Column="1" Text="0" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+                                            <TextBlock Grid.Row="10" Grid.Column="0" Text="Measured RTT:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                            <TextBlock x:Name="ValRtt" Grid.Row="10" Grid.Column="1" Text="— ms (round-trip ping)" Foreground="{StaticResource XboxGreenBright}" FontFamily="Consolas" FontSize="11" />
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+
+                            <!-- RIGHT COLUMN: BLUETOOTH CLASSIC (RFCOMM SPP) -->
+                            <Border Grid.Column="2" Background="{StaticResource PanelBg}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="12" Padding="14">
+                                <StackPanel>
+                                    <DockPanel Margin="0,0,0,10">
+                                        <TextBlock DockPanel.Dock="Left" Text="BLUETOOTH CLASSIC (WIRELESS RFCOMM SPP)" Foreground="{StaticResource XboxGreenBright}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center" />
+                                        <TextBlock x:Name="ValBtServiceBadge" DockPanel.Dock="Right" Text="STOPPED" Foreground="{StaticResource TextMuted}" FontFamily="Consolas" FontSize="10" FontWeight="Bold" />
+                                    </DockPanel>
+
+                                    <Border Background="{StaticResource CardBg}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="0,0,0,12">
+                                        <DockPanel>
+                                            <Button x:Name="BtnRotateBtCode" DockPanel.Dock="Right" Content="ROTATE CODE" Style="{StaticResource DarkButton}" FontSize="10" Padding="10,5" VerticalAlignment="Center" Click="BtnRotateBtCode_Click" />
+                                            <StackPanel>
+                                                <TextBlock Text="BLUETOOTH SESSION CODE (ENTER ON ANDROID)" Foreground="{StaticResource TextMuted}" FontSize="9" FontWeight="Bold" />
+                                                <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                                                    <TextBlock x:Name="ValBtSessionCode" Text="000000" Foreground="{StaticResource XboxGreenBright}" FontFamily="Consolas" FontSize="22" FontWeight="Bold" />
+                                                    <TextBlock x:Name="ValBtCodeExpiry" Text="  (120s)" Foreground="{StaticResource TextSecondary}" FontFamily="Consolas" FontSize="12" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+
+                                    <UniformGrid Columns="2" Margin="0,0,0,8">
+                                        <Button x:Name="BtnStartBtService" Content="START BLUETOOTH SERVICE" Style="{StaticResource AccentButton}" FontSize="10" Margin="0,0,4,0" Click="BtnStartBtService_Click" />
+                                        <Button x:Name="BtnStopBtService" Content="STOP BLUETOOTH SERVICE" Style="{StaticResource DangerButton}" FontSize="10" Margin="4,0,0,0" Click="BtnStopBtService_Click" />
+                                    </UniformGrid>
+                                    <UniformGrid Columns="2" Margin="0,0,0,12">
+                                        <Button x:Name="BtnBtConnectStatus" Content="CONNECT STATUS" Style="{StaticResource DarkButton}" FontSize="10" Margin="0,0,4,0" Click="BtnBtConnectStatus_Click" />
+                                        <Button x:Name="BtnBtDisconnect" Content="DISCONNECT" Style="{StaticResource DangerButton}" FontSize="10" Margin="4,0,0,0" Click="BtnBtDisconnect_Click" />
+                                    </UniformGrid>
+
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="155" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="23" /><RowDefinition Height="23" /><RowDefinition Height="23" />
+                                            <RowDefinition Height="23" /><RowDefinition Height="23" /><RowDefinition Height="23" />
+                                            <RowDefinition Height="23" /><RowDefinition Height="23" /><RowDefinition Height="23" />
+                                            <RowDefinition Height="23" />
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Bluetooth Adapter:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                        <TextBlock x:Name="ValBtAdapter" Grid.Row="0" Grid.Column="1" Text="Inspecting..." Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="RFCOMM Service:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                        <TextBlock x:Name="ValBtServiceState" Grid.Row="1" Grid.Column="1" Text="Stopped" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+                                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Advertising (SPP):" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                        <TextBlock x:Name="ValBtAdvertising" Grid.Row="2" Grid.Column="1" Text="Not advertising" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Connected Phone:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                        <TextBlock x:Name="ValBtPeerName" Grid.Row="3" Grid.Column="1" Text="—" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+                                        <TextBlock Grid.Row="4" Grid.Column="0" Text="Bluetooth Address:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                        <TextBlock x:Name="ValBtPeerAddr" Grid.Row="4" Grid.Column="1" Text="—" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+                                        <TextBlock Grid.Row="5" Grid.Column="0" Text="Connection Duration:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                        <TextBlock x:Name="ValBtDuration" Grid.Row="5" Grid.Column="1" Text="00:00" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+                                        <TextBlock Grid.Row="6" Grid.Column="0" Text="Received Packets:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                        <TextBlock x:Name="ValBtPackets" Grid.Row="6" Grid.Column="1" Text="0" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+                                        <TextBlock Grid.Row="7" Grid.Column="0" Text="Packet Rate:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                        <TextBlock x:Name="ValBtRate" Grid.Row="7" Grid.Column="1" Text="0.0 Hz" Foreground="{StaticResource XboxGreenBright}" FontFamily="Consolas" FontSize="11" />
+                                        <TextBlock Grid.Row="8" Grid.Column="0" Text="Latest Sequence:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                        <TextBlock x:Name="ValBtLatestSeq" Grid.Row="8" Grid.Column="1" Text="0" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+                                        <TextBlock Grid.Row="9" Grid.Column="0" Text="Protocol Validation:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                        <TextBlock x:Name="ValBtValidation" Grid.Row="9" Grid.Column="1" Text="BPv1 Ready" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- ==================== 3. VIRTUAL CONTROLLER ==================== -->
+                <ScrollViewer x:Name="SectionVirtualController" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+                    <StackPanel>
+                        <Border Background="{StaticResource PanelBg}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="12" Padding="18" Margin="0,0,0,12">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,12">
+                                    <TextBlock DockPanel.Dock="Left" Text="VIRTUAL XBOX 360 CONTROLLER BACKEND" Foreground="{StaticResource XboxGreenBright}" FontSize="13" FontWeight="Bold" />
+                                    <TextBlock x:Name="TxtLegacyTag" DockPanel.Dock="Right" Text="LEGACY OPTIONAL BACKEND" Foreground="{StaticResource WarningText}" FontFamily="Consolas" FontSize="10" />
+                                </DockPanel>
+
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="190" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="26" /><RowDefinition Height="26" /><RowDefinition Height="26" />
+                                        <RowDefinition Height="26" /><RowDefinition Height="26" /><RowDefinition Height="26" />
+                                        <RowDefinition Height="26" /><RowDefinition Height="26" />
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Virtual Controller Status:" Foreground="{StaticResource TextMuted}" FontSize="12" />
+                                    <TextBlock x:Name="ValVirtStatus" Grid.Row="0" Grid.Column="1" Text="Disconnected" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="12" FontWeight="Bold" />
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Selected Backend Driver:" Foreground="{StaticResource TextMuted}" FontSize="12" />
+                                    <TextBlock x:Name="ValVirtDriver" Grid.Row="1" Grid.Column="1" Text="ViGEmBus (Legacy Optional)" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="12" />
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Driver Availability:" Foreground="{StaticResource TextMuted}" FontSize="12" />
+                                    <TextBlock x:Name="ValVirtDriverAvail" Grid.Row="2" Grid.Column="1" Text="Checking..." Foreground="{StaticResource WarningText}" FontFamily="Consolas" FontSize="12" />
+                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Windows Device State:" Foreground="{StaticResource TextMuted}" FontSize="12" />
+                                    <TextBlock x:Name="ValVirtDeviceConn" Grid.Row="3" Grid.Column="1" Text="Not created" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="12" />
+                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Input Transmission:" Foreground="{StaticResource TextMuted}" FontSize="12" />
+                                    <TextBlock x:Name="ValVirtTransmission" Grid.Row="4" Grid.Column="1" Text="Stopped" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="12" />
+                                    <TextBlock Grid.Row="5" Grid.Column="0" Text="Virtual Update Rate:" Foreground="{StaticResource TextMuted}" FontSize="12" />
+                                    <TextBlock x:Name="ValVirtRate" Grid.Row="5" Grid.Column="1" Text="0.0 Hz" Foreground="{StaticResource XboxGreenBright}" FontFamily="Consolas" FontSize="12" />
+                                    <TextBlock Grid.Row="6" Grid.Column="0" Text="Packet Sequence (Rx / Tx):" Foreground="{StaticResource TextMuted}" FontSize="12" />
+                                    <TextBlock x:Name="ValVirtLatestPkt" Grid.Row="6" Grid.Column="1" Text="Rx #0  /  Tx #0" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="12" />
+                                    <TextBlock Grid.Row="7" Grid.Column="0" Text="Last Submitted Timestamp:" Foreground="{StaticResource TextMuted}" FontSize="12" />
+                                    <TextBlock x:Name="ValVirtLastTimestamp" Grid.Row="7" Grid.Column="1" Text="—" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="12" />
+                                </Grid>
+
+                                <UniformGrid Columns="3" Margin="0,0,0,10">
+                                    <Button x:Name="BtnCreateVirtual" Content="CREATE VIRTUAL CONTROLLER" Style="{StaticResource AccentButton}" Margin="0,0,6,0" Click="BtnCreateVirtual_Click" />
+                                    <Button x:Name="BtnDisconnectVirtual" Content="DISCONNECT VIRTUAL CONTROLLER" Style="{StaticResource DangerButton}" Margin="3,0,3,0" Click="BtnDisconnectVirtual_Click" />
+                                    <Button x:Name="BtnReleaseAll" Content="RELEASE ALL CONTROLS" Style="{StaticResource DangerButton}" Margin="6,0,0,0" Click="BtnReleaseAll_Click" />
+                                </UniformGrid>
+                                <UniformGrid Columns="3">
+                                    <Button x:Name="BtnDriverDetails" Content="DRIVER DETAILS &amp; CONSENT" Style="{StaticResource DarkButton}" Margin="0,0,6,0" Click="BtnDriverDetails_Click" />
+                                    <Button x:Name="BtnTestController" Content="XINPUT READBACK POPOUT" Style="{StaticResource DarkButton}" Margin="3,0,3,0" Click="BtnTestController_Click" />
+                                    <Button Content="OPEN BROWSER GAMEPAD TEST" Style="{StaticResource DarkButton}" Margin="6,0,0,0" Click="BtnOpenBrowserTest_Click" />
+                                </UniformGrid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{StaticResource WarningSubtle}" BorderBrush="{StaticResource WarningBorder}" BorderThickness="1" CornerRadius="10" Padding="14">
+                            <TextBlock Text="Driver Policy Notice: BOND PAD never silently installs drivers, never installs unsigned kernel drivers, and never disables Windows Driver Signature Enforcement. ViGEmBus is an optional archived/discontinued legacy backend requiring manual user installation and explicit approval in Driver Details; the replaceable IVirtualGamepadBackend interface preserves future Windows VHF support."
+                                       Foreground="{StaticResource WarningText}" FontSize="12" TextWrapping="Wrap" />
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- ==================== 4. CALIBRATION (INDEPENDENT LEFT/RIGHT STICK PRECISION) ==================== -->
+                <ScrollViewer x:Name="SectionCalibration" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- LEFT STICK CALIBRATION -->
+                            <Border Grid.Column="0" Background="{StaticResource PanelBg}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="12" Padding="16">
+                                <StackPanel>
+                                    <TextBlock Text="LEFT ANALOG STICK CALIBRATION" Foreground="{StaticResource XboxGreenBright}" FontSize="12" FontWeight="Bold" Margin="0,0,0,10" />
+                                    <DockPanel Margin="0,0,0,6">
+                                        <TextBlock Text="Radial Dead Zone:" Foreground="{StaticResource TextSecondary}" FontSize="11" />
+                                        <TextBlock x:Name="TxtCalLeftDz" DockPanel.Dock="Right" Text="0%" Foreground="{StaticResource XboxGreenBright}" FontFamily="Consolas" FontSize="11" />
+                                    </DockPanel>
+                                    <Slider x:Name="SldLeftDeadZone" Minimum="0" Maximum="0.45" TickFrequency="0.01" Value="0" ValueChanged="CalibrationSlider_ValueChanged" Margin="0,0,0,10" />
+
+                                    <DockPanel Margin="0,0,0,6">
+                                        <TextBlock Text="Response Sensitivity (1.00 = Linear):" Foreground="{StaticResource TextSecondary}" FontSize="11" />
+                                        <TextBlock x:Name="TxtCalLeftSens" DockPanel.Dock="Right" Text="1.00x" Foreground="{StaticResource XboxGreenBright}" FontFamily="Consolas" FontSize="11" />
+                                    </DockPanel>
+                                    <Slider x:Name="SldLeftSensitivity" Minimum="0.50" Maximum="2.00" TickFrequency="0.05" Value="1.0" ValueChanged="CalibrationSlider_ValueChanged" Margin="0,0,0,10" />
+
+                                    <TextBlock x:Name="TxtCalLeftCenter" Text="Center Offset: X +0.000, Y +0.000" Foreground="{StaticResource TextSecondary}" FontFamily="Consolas" FontSize="11" Margin="0,0,0,8" />
+                                    <UniformGrid Columns="2" Margin="0,0,0,10">
+                                        <Button Content="CALIBRATE LEFT CENTER" Style="{StaticResource DarkButton}" FontSize="10" Margin="0,0,4,0" Click="BtnCalibrateLeftCenter_Click" />
+                                        <Button Content="CLEAR LEFT OFFSET" Style="{StaticResource DarkButton}" FontSize="10" Margin="4,0,0,0" Click="BtnClearLeftCenter_Click" />
+                                    </UniformGrid>
+
+                                    <StackPanel Orientation="Horizontal">
+                                        <CheckBox x:Name="ChkInvertLeftX" Content="Invert Left X" Foreground="{StaticResource TextPrimary}" Margin="0,0,16,0" Checked="CalibrationOption_Changed" Unchecked="CalibrationOption_Changed" />
+                                        <CheckBox x:Name="ChkInvertLeftY" Content="Invert Left Y" Foreground="{StaticResource TextPrimary}" Checked="CalibrationOption_Changed" Unchecked="CalibrationOption_Changed" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- RIGHT STICK CALIBRATION -->
+                            <Border Grid.Column="2" Background="{StaticResource PanelBg}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="12" Padding="16">
+                                <StackPanel>
+                                    <TextBlock Text="RIGHT ANALOG STICK CALIBRATION" Foreground="{StaticResource XboxGreenBright}" FontSize="12" FontWeight="Bold" Margin="0,0,0,10" />
+                                    <DockPanel Margin="0,0,0,6">
+                                        <TextBlock Text="Radial Dead Zone:" Foreground="{StaticResource TextSecondary}" FontSize="11" />
+                                        <TextBlock x:Name="TxtCalRightDz" DockPanel.Dock="Right" Text="0%" Foreground="{StaticResource XboxGreenBright}" FontFamily="Consolas" FontSize="11" />
+                                    </DockPanel>
+                                    <Slider x:Name="SldRightDeadZone" Minimum="0" Maximum="0.45" TickFrequency="0.01" Value="0" ValueChanged="CalibrationSlider_ValueChanged" Margin="0,0,0,10" />
+
+                                    <DockPanel Margin="0,0,0,6">
+                                        <TextBlock Text="Response Sensitivity (1.00 = Linear):" Foreground="{StaticResource TextSecondary}" FontSize="11" />
+                                        <TextBlock x:Name="TxtCalRightSens" DockPanel.Dock="Right" Text="1.00x" Foreground="{StaticResource XboxGreenBright}" FontFamily="Consolas" FontSize="11" />
+                                    </DockPanel>
+                                    <Slider x:Name="SldRightSensitivity" Minimum="0.50" Maximum="2.00" TickFrequency="0.05" Value="1.0" ValueChanged="CalibrationSlider_ValueChanged" Margin="0,0,0,10" />
+
+                                    <TextBlock x:Name="TxtCalRightCenter" Text="Center Offset: X +0.000, Y +0.000" Foreground="{StaticResource TextSecondary}" FontFamily="Consolas" FontSize="11" Margin="0,0,0,8" />
+                                    <UniformGrid Columns="2" Margin="0,0,0,10">
+                                        <Button Content="CALIBRATE RIGHT CENTER" Style="{StaticResource DarkButton}" FontSize="10" Margin="0,0,4,0" Click="BtnCalibrateRightCenter_Click" />
+                                        <Button Content="CLEAR RIGHT OFFSET" Style="{StaticResource DarkButton}" FontSize="10" Margin="4,0,0,0" Click="BtnClearRightCenter_Click" />
+                                    </UniformGrid>
+
+                                    <StackPanel Orientation="Horizontal">
+                                        <CheckBox x:Name="ChkInvertRightX" Content="Invert Right X" Foreground="{StaticResource TextPrimary}" Margin="0,0,16,0" Checked="CalibrationOption_Changed" Unchecked="CalibrationOption_Changed" />
+                                        <CheckBox x:Name="ChkInvertRightY" Content="Invert Right Y" Foreground="{StaticResource TextPrimary}" Checked="CalibrationOption_Changed" Unchecked="CalibrationOption_Changed" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <!-- RESPONSE FILTERING & SPECIAL INPUTS -->
+                        <Border Background="{StaticResource PanelBg}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="12" Padding="16">
+                            <StackPanel>
+                                <TextBlock Text="FILTERING &amp; SPECIAL CONTROLS (LOW-LATENCY DEFAULTS)" Foreground="{StaticResource TextSecondary}" FontSize="11" FontWeight="Bold" Margin="0,0,0,10" />
+                                <CheckBox x:Name="ChkSmoothingEnabled" Content="Enable optional stick smoothing filter (OFF by default — enabling adds minor filter latency)"
+                                          Foreground="{StaticResource TextPrimary}" Margin="0,0,0,8" Checked="CalibrationOption_Changed" Unchecked="CalibrationOption_Changed" />
+                                <DockPanel Margin="0,0,0,4">
+                                    <TextBlock Text="Smoothing Alpha (higher = faster response):" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                    <TextBlock x:Name="TxtCalSmoothAlpha" DockPanel.Dock="Right" Text="0.35" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+                                </DockPanel>
+                                <Slider x:Name="SldSmoothAlpha" Minimum="0.10" Maximum="0.90" TickFrequency="0.05" Value="0.35" ValueChanged="CalibrationSlider_ValueChanged" Margin="0,0,0,12" />
+
+                                <CheckBox x:Name="ChkForwardGuide" Content="Forward Xbox Guide button to XUSB bit 0x0400 (note: Windows Game Bar may intercept Guide)"
+                                          Foreground="{StaticResource TextPrimary}" Margin="0,0,0,14" Checked="CalibrationOption_Changed" Unchecked="CalibrationOption_Changed" />
+
+                                <UniformGrid Columns="3">
+                                    <Button Content="SAVE CALIBRATION" Style="{StaticResource AccentButton}" Margin="0,0,6,0" Click="BtnSaveSettings_Click" />
+                                    <Button Content="RESET CALIBRATION DEFAULTS" Style="{StaticResource DarkButton}" Margin="3,0,3,0" Click="BtnResetCalibration_Click" />
+                                    <Button Content="OPEN XINPUT COMPARISON" Style="{StaticResource DarkButton}" Margin="6,0,0,0" Click="BtnTestController_Click" />
+                                </UniformGrid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- ==================== 5. PERFORMANCE (COMPLETE LATENCY MONITORING DASHBOARD) ==================== -->
+                <ScrollViewer x:Name="SectionPerformance" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+                    <StackPanel>
+                        <Border Background="{StaticResource WarningSubtle}" BorderBrush="{StaticResource WarningBorder}" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,12">
+                            <TextBlock Text="Measurement Methodology: Round-Trip Time (RTT) is measured strictly on the Windows Stopwatch clock using BPv1 PING → PONG packets. RTT measures bidirectional transport latency and is explicitly distinct from one-way touchscreen-to-game input latency. Unsynchronized Android and Windows clocks are never subtracted."
+                                       Foreground="{StaticResource WarningText}" FontSize="11" TextWrapping="Wrap" />
+                        </Border>
+
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- USB PERFORMANCE CARD -->
+                            <Border Grid.Column="0" Background="{StaticResource PanelBg}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="12" Padding="16">
+                                <StackPanel>
+                                    <TextBlock Text="USB TETHERING (TCP) — MEASURED METRICS" Foreground="{StaticResource XboxGreenBright}" FontSize="12" FontWeight="Bold" Margin="0,0,0,10" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="185" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="23" /><RowDefinition Height="23" /><RowDefinition Height="23" /><RowDefinition Height="23" />
+                                            <RowDefinition Height="23" /><RowDefinition Height="23" /><RowDefinition Height="23" /><RowDefinition Height="23" />
+                                            <RowDefinition Height="23" /><RowDefinition Height="23" /><RowDefinition Height="23" /><RowDefinition Height="23" />
+                                            <RowDefinition Height="23" /><RowDefinition Height="23" />
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Controller Update Rate:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                        <TextBlock x:Name="PerfUsbVirtRate" Grid.Row="0" Grid.Column="1" Text="0.0 Hz" Foreground="{StaticResource XboxGreenBright}" FontFamily="Consolas" FontSize="11" />
+                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Received Packet Rate:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                        <TextBlock x:Name="PerfUsbRxRate" Grid.Row="1" Grid.Column="1" Text="0.0 Hz" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+                                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Packet Sequence Gaps:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                        <TextBlock x:Name="PerfUsbSeqGaps" Grid.Row="2" Grid.Column="1" Text="0" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+                                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Packet Parse Time:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                        <TextBlock x:Name="PerfUsbParseUs" Grid.Row="3" Grid.Column="1" Text="0.0 µs avg / 0.0 µs max" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+                                        <TextBlock Grid.Row="4" Grid.Column="0" Text="Mapping Processing Time:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                        <TextBlock x:Name="PerfUsbMapUs" Grid.Row="4" Grid.Column="1" Text="0.0 µs avg / 0.0 µs max" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+                                        <TextBlock Grid.Row="5" Grid.Column="0" Text="Virtual Submit Time:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                        <TextBlock x:Name="PerfUsbSubmitUs" Grid.Row="5" Grid.Column="1" Text="0.0 µs avg / 0.0 µs max" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+                                        <TextBlock Grid.Row="6" Grid.Column="0" Text="Latest Round-Trip (RTT):" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                        <TextBlock x:Name="PerfUsbRttLatest" Grid.Row="6" Grid.Column="1" Text="— ms" Foreground="{StaticResource XboxGreenBright}" FontFamily="Consolas" FontSize="11" />
+                                        <TextBlock Grid.Row="7" Grid.Column="0" Text="Minimum RTT:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                        <TextBlock x:Name="PerfUsbRttMin" Grid.Row="7" Grid.Column="1" Text="— ms" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+                                        <TextBlock Grid.Row="8" Grid.Column="0" Text="Average RTT:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                        <TextBlock x:Name="PerfUsbRttAvg" Grid.Row="8" Grid.Column="1" Text="— ms" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+                                        <TextBlock Grid.Row="9" Grid.Column="0" Text="95th Percentile RTT:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                        <TextBlock x:Name="PerfUsbRttP95" Grid.Row="9" Grid.Column="1" Text="— ms" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+                                        <TextBlock Grid.Row="10" Grid.Column="0" Text="99th Percentile RTT:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                        <TextBlock x:Name="PerfUsbRttP99" Grid.Row="10" Grid.Column="1" Text="— ms" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+                                        <TextBlock Grid.Row="11" Grid.Column="0" Text="Maximum RTT:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                        <TextBlock x:Name="PerfUsbRttMax" Grid.Row="11" Grid.Column="1" Text="— ms" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+                                        <TextBlock Grid.Row="12" Grid.Column="0" Text="RTT Jitter:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                        <TextBlock x:Name="PerfUsbJitter" Grid.Row="12" Grid.Column="1" Text="— ms" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+                                        <TextBlock Grid.Row="13" Grid.Column="0" Text="Reconnection Events:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                        <TextBlock x:Name="PerfUsbReconnects" Grid.Row="13" Grid.Column="1" Text="0" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- BLUETOOTH PERFORMANCE CARD -->
+                            <Border Grid.Column="2" Background="{StaticResource PanelBg}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="12" Padding="16">
+                                <StackPanel>
+                                    <TextBlock Text="BLUETOOTH CLASSIC (RFCOMM) — MEASURED METRICS" Foreground="{StaticResource XboxGreenBright}" FontSize="12" FontWeight="Bold" Margin="0,0,0,10" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="185" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="23" /><RowDefinition Height="23" /><RowDefinition Height="23" /><RowDefinition Height="23" />
+                                            <RowDefinition Height="23" /><RowDefinition Height="23" /><RowDefinition Height="23" /><RowDefinition Height="23" />
+                                            <RowDefinition Height="23" /><RowDefinition Height="23" /><RowDefinition Height="23" /><RowDefinition Height="23" />
+                                            <RowDefinition Height="23" /><RowDefinition Height="23" />
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Controller Update Rate:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                        <TextBlock x:Name="PerfBtVirtRate" Grid.Row="0" Grid.Column="1" Text="0.0 Hz" Foreground="{StaticResource XboxGreenBright}" FontFamily="Consolas" FontSize="11" />
+                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Received Packet Rate:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                        <TextBlock x:Name="PerfBtRxRate" Grid.Row="1" Grid.Column="1" Text="0.0 Hz" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+                                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Packet Sequence Gaps:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                        <TextBlock x:Name="PerfBtSeqGaps" Grid.Row="2" Grid.Column="1" Text="0" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+                                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Packet Parse Time:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                        <TextBlock x:Name="PerfBtParseUs" Grid.Row="3" Grid.Column="1" Text="0.0 µs avg / 0.0 µs max" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+                                        <TextBlock Grid.Row="4" Grid.Column="0" Text="Mapping Processing Time:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                        <TextBlock x:Name="PerfBtMapUs" Grid.Row="4" Grid.Column="1" Text="0.0 µs avg / 0.0 µs max" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+                                        <TextBlock Grid.Row="5" Grid.Column="0" Text="Virtual Submit Time:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                        <TextBlock x:Name="PerfBtSubmitUs" Grid.Row="5" Grid.Column="1" Text="0.0 µs avg / 0.0 µs max" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+                                        <TextBlock Grid.Row="6" Grid.Column="0" Text="Latest Round-Trip (RTT):" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                        <TextBlock x:Name="PerfBtRttLatest" Grid.Row="6" Grid.Column="1" Text="— ms" Foreground="{StaticResource XboxGreenBright}" FontFamily="Consolas" FontSize="11" />
+                                        <TextBlock Grid.Row="7" Grid.Column="0" Text="Minimum RTT:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                        <TextBlock x:Name="PerfBtRttMin" Grid.Row="7" Grid.Column="1" Text="— ms" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+                                        <TextBlock Grid.Row="8" Grid.Column="0" Text="Average RTT:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                        <TextBlock x:Name="PerfBtRttAvg" Grid.Row="8" Grid.Column="1" Text="— ms" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+                                        <TextBlock Grid.Row="9" Grid.Column="0" Text="95th Percentile RTT:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                        <TextBlock x:Name="PerfBtRttP95" Grid.Row="9" Grid.Column="1" Text="— ms" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+                                        <TextBlock Grid.Row="10" Grid.Column="0" Text="99th Percentile RTT:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                        <TextBlock x:Name="PerfBtRttP99" Grid.Row="10" Grid.Column="1" Text="— ms" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+                                        <TextBlock Grid.Row="11" Grid.Column="0" Text="Maximum RTT:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                        <TextBlock x:Name="PerfBtRttMax" Grid.Row="11" Grid.Column="1" Text="— ms" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+                                        <TextBlock Grid.Row="12" Grid.Column="0" Text="RTT Jitter:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                        <TextBlock x:Name="PerfBtJitter" Grid.Row="12" Grid.Column="1" Text="— ms" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+                                        <TextBlock Grid.Row="13" Grid.Column="0" Text="Reconnection Events:" Foreground="{StaticResource TextMuted}" FontSize="11" />
+                                        <TextBlock x:Name="PerfBtReconnects" Grid.Row="13" Grid.Column="1" Text="0" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <UniformGrid Columns="3">
+                            <Button Content="EXPORT PERFORMANCE LOG (JSON)" Style="{StaticResource AccentButton}" Margin="0,0,6,0" Click="BtnExportPerfJson_Click" />
+                            <Button Content="EXPORT PERFORMANCE LOG (CSV)" Style="{StaticResource DarkButton}" Margin="3,0,3,0" Click="BtnExportPerfCsv_Click" />
+                            <Button Content="RESET PERFORMANCE COUNTERS" Style="{StaticResource DangerButton}" Margin="6,0,0,0" Click="BtnResetPerf_Click" />
+                        </UniformGrid>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- ==================== 6. DIAGNOSTICS (LIVE VISUAL CONTROLLER + XINPUT) ==================== -->
+                <Border x:Name="SectionDiagnostics" Background="{StaticResource PanelBg}" BorderBrush="{StaticResource BorderSubtle}"
+                        BorderThickness="1" CornerRadius="12" Padding="18" Visibility="Collapsed">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <DockPanel Grid.Row="0" Margin="0,0,0,12">
+                            <StackPanel DockPanel.Dock="Left">
+                                <TextBlock x:Name="TxtDiagTitle" Text="LIVE CONTROLLER INPUT DIAGNOSTICS (ACTIVE SOURCE: USB)"
+                                           Foreground="{StaticResource XboxGreenBright}" FontSize="12" FontWeight="Bold" />
+                                <TextBlock x:Name="TxtXInputLiveSummary" Text="Windows OS XInput Readback: checking slots..."
+                                           Foreground="{StaticResource TextSecondary}" FontFamily="Consolas" FontSize="10" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Button Content="BROWSER GAMEPAD TEST" Style="{StaticResource DarkButton}" FontSize="10" Padding="10,5" Margin="0,0,8,0" Click="BtnOpenBrowserTest_Click" />
+                                <Border Background="{StaticResource CardBg}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="6" Padding="10,4" VerticalAlignment="Center">
+                                    <TextBlock x:Name="ValBitmask" Text="MASK 0x0000" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="12" />
+                                </Border>
+                            </StackPanel>
+                        </DockPanel>
+
+                        <!-- TRIGGERS + BUMPERS -->
+                        <Grid Grid.Row="1" Margin="0,0,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" /><ColumnDefinition Width="24" /><ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <DockPanel Margin="0,0,0,4">
+                                    <TextBlock DockPanel.Dock="Left" Text="LT ANALOG TRIGGER" Foreground="{StaticResource TextSecondary}" FontSize="11" FontWeight="Bold" />
+                                    <TextBlock x:Name="ValLtNum" DockPanel.Dock="Right" Text="0 / 255" Foreground="{StaticResource XboxGreenBright}" FontFamily="Consolas" FontSize="11" />
+                                </DockPanel>
+                                <ProgressBar x:Name="BarLt" Minimum="0" Maximum="255" Height="16" Value="0" Background="#0E1014" Foreground="{StaticResource XboxGreen}" BorderBrush="{StaticResource BorderSubtle}" />
+                                <Border x:Name="IndLb" Margin="0,8,0,0" Height="32" CornerRadius="8" Background="{StaticResource CardBg}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1">
+                                    <TextBlock Text="LB BUMPER" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <DockPanel Margin="0,0,0,4">
+                                    <TextBlock DockPanel.Dock="Left" Text="RT ANALOG TRIGGER" Foreground="{StaticResource TextSecondary}" FontSize="11" FontWeight="Bold" />
+                                    <TextBlock x:Name="ValRtNum" DockPanel.Dock="Right" Text="0 / 255" Foreground="{StaticResource XboxGreenBright}" FontFamily="Consolas" FontSize="11" />
+                                </DockPanel>
+                                <ProgressBar x:Name="BarRt" Minimum="0" Maximum="255" Height="16" Value="0" Background="#0E1014" Foreground="{StaticResource XboxGreen}" BorderBrush="{StaticResource BorderSubtle}" />
+                                <Border x:Name="IndRb" Margin="0,8,0,0" Height="32" CornerRadius="8" Background="{StaticResource CardBg}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1">
+                                    <TextBlock Text="RB BUMPER" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- STICKS + D-PAD + CENTER + ABXY -->
+                        <Grid Grid.Row="2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" /><ColumnDefinition Width="150" /><ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock Text="LEFT ANALOG STICK" Foreground="{StaticResource TextSecondary}" FontSize="10" HorizontalAlignment="Center" Margin="0,0,0,6" />
+                                <Canvas Width="140" Height="140" HorizontalAlignment="Center">
+                                    <Ellipse Width="140" Height="140" Fill="#0B0D11" Stroke="#2E3542" StrokeThickness="2" />
+                                    <Line X1="70" Y1="6" X2="70" Y2="134" Stroke="#20252F" StrokeThickness="1" />
+                                    <Line X1="6" Y1="70" X2="134" Y2="70" Stroke="#20252F" StrokeThickness="1" />
+                                    <Ellipse x:Name="DotLeftStick" Width="18" Height="18" Fill="{StaticResource XboxGreenBright}" Canvas.Left="61" Canvas.Top="61" />
+                                </Canvas>
+                                <TextBlock x:Name="ValLeftStickCoords" Text="X:      0   Y:      0" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" HorizontalAlignment="Center" Margin="0,6,0,8" />
+                                <Border x:Name="IndL3" Width="74" Height="26" CornerRadius="13" Background="{StaticResource CardBg}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" Margin="0,0,0,12">
+                                    <TextBlock Text="L3 CLICK" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="10" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock x:Name="ValDpadDir" Text="D-PAD: NEUTRAL" Foreground="{StaticResource TextSecondary}" FontFamily="Consolas" FontSize="10" HorizontalAlignment="Center" Margin="0,0,0,6" />
+                                <Grid Width="114" Height="114" HorizontalAlignment="Center">
+                                    <Grid.RowDefinitions><RowDefinition /><RowDefinition /><RowDefinition /></Grid.RowDefinitions>
+                                    <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                    <Border x:Name="IndDpadUp" Grid.Row="0" Grid.Column="1" Margin="2" CornerRadius="6" Background="{StaticResource CardBg}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1"><TextBlock Text="▲" Foreground="{StaticResource TextPrimary}" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                                    <Border x:Name="IndDpadLeft" Grid.Row="1" Grid.Column="0" Margin="2" CornerRadius="6" Background="{StaticResource CardBg}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1"><TextBlock Text="◀" Foreground="{StaticResource TextPrimary}" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                                    <Border Grid.Row="1" Grid.Column="1" Margin="4" CornerRadius="6" Background="#0E1014" />
+                                    <Border x:Name="IndDpadRight" Grid.Row="1" Grid.Column="2" Margin="2" CornerRadius="6" Background="{StaticResource CardBg}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1"><TextBlock Text="▶" Foreground="{StaticResource TextPrimary}" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                                    <Border x:Name="IndDpadDown" Grid.Row="2" Grid.Column="1" Margin="2" CornerRadius="6" Background="{StaticResource CardBg}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1"><TextBlock Text="▼" Foreground="{StaticResource TextPrimary}" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                                </Grid>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <Border x:Name="IndGuide" Width="64" Height="64" CornerRadius="32" Background="{StaticResource CardBg}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="2" Margin="0,0,0,6">
+                                    <TextBlock Text="GUIDE" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="SPECIAL INPUT" Foreground="{StaticResource TextMuted}" FontFamily="Consolas" FontSize="9" HorizontalAlignment="Center" Margin="0,0,0,18" />
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <Border x:Name="IndView" Width="56" Height="32" CornerRadius="16" Margin="0,0,8,0" Background="{StaticResource CardBg}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1"><TextBlock Text="VIEW" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="10" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                                    <Border x:Name="IndMenu" Width="56" Height="32" CornerRadius="16" Background="{StaticResource CardBg}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1"><TextBlock Text="MENU" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="10" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock Text="FACE BUTTONS (A B X Y)" Foreground="{StaticResource TextSecondary}" FontSize="10" HorizontalAlignment="Center" Margin="0,0,0,6" />
+                                <Grid Width="138" Height="138" HorizontalAlignment="Center" Margin="0,0,0,8">
+                                    <Grid.RowDefinitions><RowDefinition /><RowDefinition /><RowDefinition /></Grid.RowDefinitions>
+                                    <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                    <Border x:Name="IndY" Grid.Row="0" Grid.Column="1" Width="42" Height="42" CornerRadius="21" Background="{StaticResource CardBg}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="2"><TextBlock Text="Y" Foreground="#E8BA35" FontWeight="Bold" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                                    <Border x:Name="IndX" Grid.Row="1" Grid.Column="0" Width="42" Height="42" CornerRadius="21" Background="{StaticResource CardBg}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="2"><TextBlock Text="X" Foreground="#3E8EF0" FontWeight="Bold" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                                    <Border x:Name="IndB" Grid.Row="1" Grid.Column="2" Width="42" Height="42" CornerRadius="21" Background="{StaticResource CardBg}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="2"><TextBlock Text="B" Foreground="#E34C43" FontWeight="Bold" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                                    <Border x:Name="IndA" Grid.Row="2" Grid.Column="1" Width="42" Height="42" CornerRadius="21" Background="{StaticResource CardBg}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="2"><TextBlock Text="A" Foreground="#2EC95D" FontWeight="Bold" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                                </Grid>
+                                <Border x:Name="IndR3" Width="74" Height="26" CornerRadius="13" Background="{StaticResource CardBg}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" Margin="0,0,0,8">
+                                    <TextBlock Text="R3 CLICK" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="10" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="RIGHT ANALOG STICK" Foreground="{StaticResource TextSecondary}" FontSize="10" HorizontalAlignment="Center" Margin="0,0,0,6" />
+                                <Canvas Width="140" Height="140" HorizontalAlignment="Center">
+                                    <Ellipse Width="140" Height="140" Fill="#0B0D11" Stroke="#2E3542" StrokeThickness="2" />
+                                    <Line X1="70" Y1="6" X2="70" Y2="134" Stroke="#20252F" StrokeThickness="1" />
+                                    <Line X1="6" Y1="70" X2="134" Y2="70" Stroke="#20252F" StrokeThickness="1" />
+                                    <Ellipse x:Name="DotRightStick" Width="18" Height="18" Fill="{StaticResource XboxGreenBright}" Canvas.Left="61" Canvas.Top="61" />
+                                </Canvas>
+                                <TextBlock x:Name="ValRightStickCoords" Text="X:      0   Y:      0" Foreground="{StaticResource TextPrimary}" FontFamily="Consolas" FontSize="11" HorizontalAlignment="Center" Margin="0,6,0,0" />
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Grid.Row="3" Margin="0,8,0,0"
+                                   Text="Diagnostics render independently at ~30 Hz so visual updates never delay real-time controller submission."
+                                   Foreground="{StaticResource TextMuted}" FontSize="11" HorizontalAlignment="Center" />
+                    </Grid>
+                </Border>
+
+                <!-- ==================== 7. SETTINGS ==================== -->
+                <ScrollViewer x:Name="SectionSettings" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+                    <StackPanel>
+                        <Border Background="{StaticResource PanelBg}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="12" Padding="18" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="TRANSPORT &amp; FAILOVER SETTINGS" Foreground="{StaticResource XboxGreenBright}" FontSize="12" FontWeight="Bold" Margin="0,0,0,12" />
+                                <CheckBox x:Name="ChkAutoFailover" Content="Automatic transport failover on link drop (opt-in — disabled by default so transports never silently switch)"
+                                          Foreground="{StaticResource TextPrimary}" FontSize="12" IsChecked="False" Margin="0,0,0,12"
+                                          Checked="ChkAutoFailover_Changed" Unchecked="ChkAutoFailover_Changed" />
+
+                                <TextBlock x:Name="TxtSettingsFilePath" Text="Settings file: %LocalAppData%\BondPad\settings.json"
+                                           Foreground="{StaticResource TextSecondary}" FontFamily="Consolas" FontSize="11" Margin="0,0,0,14" />
+
+                                <UniformGrid Columns="2">
+                                    <Button Content="SAVE ALL SETTINGS" Style="{StaticResource AccentButton}" Margin="0,0,6,0" Click="BtnSaveSettings_Click" />
+                                    <Button Content="RESET TO DEFAULTS" Style="{StaticResource DangerButton}" Margin="6,0,0,0" Click="BtnResetAllSettings_Click" />
+                                </UniformGrid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{StaticResource PanelBg}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="12" Padding="18">
+                            <StackPanel>
+                                <TextBlock Text="SECURITY, PRIVACY &amp; ABOUT BOND PAD v1.0" Foreground="{StaticResource TextSecondary}" FontSize="12" FontWeight="Bold" Margin="0,0,0,8" />
+                                <TextBlock Text="• All controller traffic remains strictly local between your Android phone and Windows PC over USB Tethering TCP or encrypted Bluetooth Classic RFCOMM." Foreground="{StaticResource TextPrimary}" FontSize="12" TextWrapping="Wrap" Margin="0,2" />
+                                <TextBlock Text="• Pairing and Bluetooth session codes are generated freshly at runtime via CSPRNG and never saved to disk or logged." Foreground="{StaticResource TextPrimary}" FontSize="12" TextWrapping="Wrap" Margin="0,2" />
+                                <TextBlock Text="• No cloud servers, analytics telemetry, or external user accounts are required for controller operation." Foreground="{StaticResource TextPrimary}" FontSize="12" TextWrapping="Wrap" Margin="0,2" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

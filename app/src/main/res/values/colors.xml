@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="obsidian_bg">#08090B</color>
+    <color name="surface_panel">#13161B</color>
+    <color name="surface_elevated">#1A1E25</color>
+    <color name="surface_border">#2B313C</color>
+    <color name="text_primary">#EEF2F8</color>
+    <color name="text_secondary">#96A0B2</color>
+    <color name="text_muted">#646E80</color>
+    <color name="xbox_green">#1E9E46</color>
+    <color name="xbox_green_bright">#5FE087</color>
+    <color name="xbox_green_subtle">#1D3525</color>
+    <color name="status_idle_dot">#7D8799</color>
+    <color name="danger_subtle">#361D20</color>
+    <color name="danger_text">#F08B84</color>
+</resources>
